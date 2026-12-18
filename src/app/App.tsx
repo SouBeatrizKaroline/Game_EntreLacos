@@ -13,6 +13,7 @@ import { NarrativeDebugPanel } from '../components/debug/NarrativeDebugPanel';
 
 import { stateManager } from '../engine/stateManager';
 import { applyRelationalDeltas } from '../engine/relationshipManager';
+import { playMorning } from '../content/chapters/morning_13';
 import { createMemory } from '../engine/memoryStore';
 import { CHAPTER_DOOR_13_SCENES } from '../content/chapters/door_13';
 import { GameState, SceneChoice } from '../types';
@@ -217,6 +218,7 @@ export const App: React.FC = () => {
 
         {screen === 'reflection' && (
           <ReflectionScreen
+            onMorningChoice={id => stateManager.updateState(prev => playMorning(prev, id))}
             state={state}
             onRestartChapter={handleRestartChapter}
             onOpenMemories={() => setIsMemoriesModalOpen(true)}

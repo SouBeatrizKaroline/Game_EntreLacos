@@ -1,10 +1,12 @@
 import React from 'react';
+import { kitchenScene, type MorningChoice } from '../../content/chapters/morning_13';
 import { RotateCcw, BookOpen, Heart, ArrowRight } from 'lucide-react';
 import { GameState } from '../../types';
 import { EDUCATIONAL_CARDS } from '../../content/educational/cards';
 
 interface ReflectionScreenProps {
   state: GameState;
+  onMorningChoice: (id: MorningChoice) => void;
   onRestartChapter: () => void;
   onOpenMemories: () => void;
   onOpenEducationalCard: (cardId: string) => void;
@@ -13,6 +15,7 @@ interface ReflectionScreenProps {
 
 export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
   state,
+  onMorningChoice,
   onRestartChapter,
   onOpenMemories,
   onOpenEducationalCard,
@@ -52,6 +55,7 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
   };
 
   const ending = getEndingSummary();
+  const morning = kitchenScene(state);
 
   return (
     <main className="max-w-3xl mx-auto px-4 py-10 space-y-8 animate-fadeIn">
@@ -86,6 +90,27 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
           <p>{ending.relationalImpact}</p>
         </div>
       </div>
+
+      <section aria-labelledby="morning-title" className="p-5 sm:p-8 rounded-2xl bg-sage/10 border border-sage/40 space-y-4">
+        <h2 id="morning-title" className="font-serif text-xl font-semibold">Na manhã seguinte</h2>
+        <p className="text-sm text-warm-800">{morning.detail}</p>
+        <p className="font-serif text-lg leading-relaxed">{morning.greeting}</p>
+        {morning.selected ? (
+          <div role="status" className="space-y-3">
+            <p className="italic">{morning.selected.text}</p>
+            <p>{morning.selected.reply}</p>
+          </div>
+        ) : (
+          <div className="space-y-3" role="group" aria-label="Como Alex responde na cozinha?">
+            {morning.choices.map(choice => (
+              <button key={choice.id} type="button" onClick={() => onMorningChoice(choice.id)}
+                className="w-full rounded-xl bg-white border border-warm-300 hover:border-terracotta p-4 text-left">
+                {choice.text}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Memórias Registradas Neste Capítulo */}
       <div className="p-6 rounded-2xl bg-warm-100/70 border border-warm-200 space-y-3">

@@ -1,3 +1,4 @@
+import { kitchenScene, playMorning } from '../content/chapters/morning_13';
 import { describe, expect, it } from 'vitest';
 import { createInitialState, createStateManager, SAVE_KEY } from './stateManager';
 import { applyRelationalDeltas } from './relationshipManager';
@@ -89,4 +90,20 @@ it('todas as rotas terminam, e todos os cards e destinos existem', () => {
   expect(reached.size).toBe(Object.keys(scenes).length);
   expect(endings.size).toBe(3);
   expect(paths).toBe(48);
+});
+
+describe('Na manhã seguinte', () => {
+  it('preserva o desfecho e registra uma única lembrança mesmo com dois toques', () => {
+    const initial = createInitialState();
+    expect(playMorning(initial, 'walk')).toBe(initial);
+    const finished = { ...initial, chapterFinished: true, currentEnding: 'distant_guarded' as const,
+      currentSceneId: 'door_ending_distant_guarded' };
+    const saved = storage();
+    createStateManager(() => saved).updateState(() => playMorning(finished, 'walk'));
+    const resumed = createStateManager(() => saved).getState();
+    expect(kitchenScene(resumed).selected?.reply).toContain('portão');
+    expect(resumed.currentEnding).toBe(finished.currentEnding);
+    expect(playMorning(resumed, 'write')).toBe(resumed);
+    expect(resumed.memories).toHaveLength(1);
+  });
 });

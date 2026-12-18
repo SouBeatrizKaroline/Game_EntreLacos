@@ -17,10 +17,13 @@ for (const [index, ending] of ['Conexão e Escuta Protegida', 'Limite Firme e Re
     await page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button').nth(index).click();
     await page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button').click();
     await expect(page.getByRole('heading', { name: 'Reflexão do Capítulo' })).toBeVisible();
+    await page.getByRole('button', { name: /Posso ir com você/ }).click();
+    await expect(page.getByText('Companhia no caminho')).toBeVisible();
     await expect(page.getByText(`Desfecho: ${ending}`, { exact: false })).toBeVisible();
     await page.reload();
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Reflexão do Capítulo' })).toBeVisible();
+    await expect(page.getByText('Companhia no caminho')).toBeVisible();
     await page.getByRole('button', { name: 'Experimentar outras escolhas' }).click();
     await expect(page.getByRole('button', { name: /Aguardar a resposta do outro lado/ })).toBeVisible();
     expect(errors).toEqual([]);
