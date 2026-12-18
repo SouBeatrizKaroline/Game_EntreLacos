@@ -74,7 +74,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
 
   return (
     <main
-      className="max-w-4xl mx-auto px-4 py-8 space-y-6"
+      className="w-full max-w-4xl m-auto px-4 py-5 sm:py-8 space-y-6"
       aria-label="Cena narrativa em andamento"
     >
       {/* 1. Barra de Ambiente e Som Descritivo */}

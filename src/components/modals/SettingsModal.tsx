@@ -1,3 +1,4 @@
+import { Fullscreen } from '../ui/Fullscreen';
 import React from 'react';
 import { X, Type, Eye, Volume2, Clock, Trash2 } from 'lucide-react';
 import { AccessibilitySettings } from '../../types';
@@ -38,6 +39,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="space-y-6 divide-y divide-warm-200">
+          <Fullscreen className="rounded-xl bg-warm-100 text-navy font-semibold px-4 py-3 hover:bg-warm-200" />
           {/* 1. Tamanho de Fonte */}
           <div className="pt-4 first:pt-0 space-y-2">
             <div className="flex items-center gap-2 font-semibold text-navy text-sm">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { enterOnPlay } from '../components/ui/Fullscreen';
 import { Header } from '../components/ui/Header';
 import { HomeScreen } from '../components/game/HomeScreen';
 import { GameScreen } from '../components/game/GameScreen';
@@ -165,11 +166,13 @@ export const App: React.FC = () => {
   };
 
   const handleStartNewStory = () => {
+    enterOnPlay();
     stateManager.resetGame();
     setScreen('game');
   };
 
   const handleContinueStory = () => {
+    enterOnPlay();
     if (state.chapterFinished) {
       setScreen('reflection');
     } else {
@@ -183,7 +186,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-warm-50 text-navy transition-colors">
+    <div className="story-view flex flex-col bg-warm-50 text-navy transition-colors">
       <Header
         perspective={screen === 'game' ? currentScene.perspective : undefined}
         currentLocation={screen === 'game' ? currentScene.location : undefined}
@@ -194,7 +197,7 @@ export const App: React.FC = () => {
         onGoHome={screen !== 'home' ? () => setScreen('home') : undefined}
       />
 
-      <div className="flex-grow">
+      <div className="flex-grow flex flex-col">
         {screen === 'home' && (
           <HomeScreen
             hasSavedGame={state.seenSceneIds.length > 1}

@@ -88,3 +88,13 @@ select:focus-visible {
   outline: 3px solid #c85a32;
   outline-offset: 3px;
 }
+
+.story-view {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body:not(.high-contrast) .story-view {
+  background-image: radial-gradient(ellipse at 5% 100%, #b9caba38, transparent 52%),
+                    radial-gradient(ellipse at 95% 0%, #ebcabb40, transparent 48%);
+}
