@@ -1,7 +1,7 @@
 import React from 'react';
 import { X, Terminal, ArrowRightCircle } from 'lucide-react';
 import { GameState } from '../../types';
-import { CHAPTER_DOOR_13_SCENES } from '../../content/chapters/door_13';
+import { SCENES } from '../../content/chapters/scenes';
 
 interface NarrativeDebugPanelProps {
   state: GameState;
@@ -14,8 +14,8 @@ export const NarrativeDebugPanel: React.FC<NarrativeDebugPanelProps> = ({
   onJumpToScene,
   onClose,
 }) => {
-  const currentScene = CHAPTER_DOOR_13_SCENES[state.currentSceneId];
-  const allSceneKeys = Object.keys(CHAPTER_DOOR_13_SCENES);
+  const currentScene = SCENES[state.currentSceneId];
+  const allSceneKeys = Object.keys(SCENES);
 
   return (
     <aside

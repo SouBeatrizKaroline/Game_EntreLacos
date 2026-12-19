@@ -23,7 +23,9 @@ Planejamento de produção e evolução do projeto a partir do primeiro Vertical
 
 ---
 
-## 📍 M2 — Memória & Vínculo Multidimensional (Próxima Etapa)
+## 📍 M2 — Memória & Vínculo Multidimensional (Em execução)
+- [x] Continuação jogável **Na volta da escola** com diálogo condicionado pelo bilhete, pelo desfecho anterior e pela escolha da manhã.
+- [x] Retomada entre capítulos com as memórias e preferências da mesma partida.
 - Expansão das famílias de memória (promessas cumpridas, verdade dita, ajuda solicitada).
 - Influência acumulativa das memórias nas cenas de diálogo subsequentes.
 - Sistema de itens e pistas ambientais na casa (fotos, cadernos, objetos de apego).

@@ -2,10 +2,12 @@ import React from 'react';
 import { kitchenScene, type MorningChoice } from '../../content/chapters/morning_13';
 import { RotateCcw, BookOpen, Heart, ArrowRight } from 'lucide-react';
 import { GameState } from '../../types';
-import { EDUCATIONAL_CARDS } from '../../content/educational/cards';
+import { RETURN_SCENES } from '../../content/chapters/return_13';
+import { domainLabel } from '../../engine/memoryStore';
 
 interface ReflectionScreenProps {
   state: GameState;
+  onBeginReturn: () => void;
   onMorningChoice: (id: MorningChoice) => void;
   onRestartChapter: () => void;
   onOpenMemories: () => void;
@@ -15,6 +17,7 @@ interface ReflectionScreenProps {
 
 export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
   state,
+  onBeginReturn,
   onMorningChoice,
   onRestartChapter,
   onOpenMemories,
@@ -23,6 +26,27 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
 }) => {
   const getEndingSummary = () => {
     switch (state.currentEnding) {
+      case 'written_together':
+        return {
+          title: 'Uma mensagem a quatro mãos',
+          badgeColor: 'bg-sage/20 text-emerald-900 border-sage/40',
+          description: 'O pedido de conversa coube em duas frases. Lia escolheu as palavras e releu o texto com Alex antes de enviar.',
+          relationalImpact: 'Qual palavra você trocaria se a mensagem fosse sua? O que gostaria que ficasse só entre vocês?',
+        };
+      case 'side_by_side':
+        return {
+          title: 'Um sinal na manga',
+          badgeColor: 'bg-sage/20 text-emerald-900 border-sage/40',
+          description: 'Lia vai começar a conversa. Alex sabe o que fazer se sentir um puxão na manga do casaco.',
+          relationalImpact: 'Como você pediria ajuda em uma conversa difícil? Que sinal a outra pessoa reconheceria?',
+        };
+      case 'evening_promise':
+        return {
+          title: 'Depois do jantar',
+          badgeColor: 'bg-warm-200 text-warm-900 border-warm-300',
+          description: 'Lia pediu tempo. Às sete, Alex ainda precisa voltar à mesa e ouvir como ela quer conversar com a escola.',
+          relationalImpact: 'Como Alex pode mostrar que se lembrou do horário sem pressionar Lia a contar tudo?',
+        };
       case 'safe_connection':
         return {
           title: 'Desfecho: Conexão e Escuta Protegida',
@@ -56,13 +80,14 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
 
   const ending = getEndingSummary();
   const morning = kitchenScene(state);
+  const isReturn = Object.hasOwn(RETURN_SCENES, state.currentSceneId);
 
   return (
-    <main className="max-w-3xl mx-auto px-4 py-10 space-y-8 animate-fadeIn">
+    <main tabIndex={-1} className="max-w-3xl mx-auto px-4 py-10 space-y-8 animate-fadeIn">
       {/* Cabeçalho da Reflexão */}
       <div className="text-center space-y-3">
         <span className="text-xs font-semibold px-3 py-1 rounded-full bg-warm-200/80 text-warm-900 tracking-wider uppercase">
-          Capítulo Concluído • A Porta Fechada (13 anos)
+          Capítulo Concluído • {isReturn ? 'Na volta da escola' : 'A Porta Fechada'} (13 anos)
         </span>
         <h1 className="font-serif text-3xl sm:text-4xl font-extrabold text-navy">
           Reflexão do Capítulo
@@ -86,19 +111,23 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
         </p>
 
         <div className="p-4 rounded-xl bg-warm-50 border border-warm-200/80 text-sm text-warm-800 space-y-1">
-          <strong className="text-warm-900 block font-semibold">Impacto no Vínculo Familiar:</strong>
+          <strong className="text-warm-900 block font-semibold">{isReturn ? 'Para conversar' : 'Impacto no vínculo familiar'}</strong>
           <p>{ending.relationalImpact}</p>
         </div>
       </div>
 
-      <section aria-labelledby="morning-title" className="p-5 sm:p-8 rounded-2xl bg-sage/10 border border-sage/40 space-y-4">
+      {!isReturn && <section aria-labelledby="morning-title" className="p-5 sm:p-8 rounded-2xl bg-sage/10 border border-sage/40 space-y-4">
         <h2 id="morning-title" className="font-serif text-xl font-semibold">Na manhã seguinte</h2>
         <p className="text-sm text-warm-800">{morning.detail}</p>
         <p className="font-serif text-lg leading-relaxed">{morning.greeting}</p>
         {morning.selected ? (
-          <div role="status" className="space-y-3">
+          <div className="space-y-3">
             <p className="italic">{morning.selected.text}</p>
-            <p>{morning.selected.reply}</p>
+            <p role="status">{morning.selected.reply}</p>
+            <button type="button" onClick={onBeginReturn}
+              className="flex items-center gap-2 px-5 py-3 bg-terracotta hover:bg-terracotta-dark text-white font-semibold rounded-xl">
+              Jogar capítulo 2 • Na volta da escola <ArrowRight aria-hidden="true" className="w-4 h-4" />
+            </button>
           </div>
         ) : (
           <div className="space-y-3" role="group" aria-label="Como Alex responde na cozinha?">
@@ -110,7 +139,7 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
       {/* Memórias Registradas Neste Capítulo */}
       <div className="p-6 rounded-2xl bg-warm-100/70 border border-warm-200 space-y-3">
@@ -134,7 +163,7 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
             >
               <div className="font-semibold text-navy flex items-center justify-between">
                 <span>{mem.title}</span>
-                <span className="text-warm-500 capitalize">{mem.domain}</span>
+                <span className="text-warm-500 capitalize">{domainLabel(mem.domain)}</span>
               </div>
               <p className="text-warm-700 line-clamp-2">{mem.description}</p>
             </div>
@@ -188,7 +217,7 @@ export const ReflectionScreen: React.FC<ReflectionScreenProps> = ({
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm transition-colors shadow-sm"
         >
           <RotateCcw className="w-4 h-4" />
-          <span>Experimentar outras escolhas</span>
+          <span>{isReturn ? 'Recomeçar desde A Porta Fechada' : 'Experimentar outras escolhas'}</span>
         </button>
 
         <button

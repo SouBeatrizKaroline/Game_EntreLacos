@@ -75,6 +75,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   return (
     <main
       className="w-full max-w-4xl m-auto px-4 py-5 sm:py-8 space-y-6"
+      tabIndex={-1}
       aria-label="Cena narrativa em andamento"
     >
       {/* 1. Barra de Ambiente e Som Descritivo */}
@@ -123,10 +124,12 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           <Sparkles className="w-5 h-5 text-sage flex-shrink-0 mt-0.5" />
           <div className="text-xs sm:text-sm space-y-1">
             <strong className="font-semibold block text-emerald-900">
-              A Outra Perspectiva: O Interior do Quarto
+              {scene.chapterId === 'chapter_return_13' ? 'Na volta da escola • Lia' : 'A Outra Perspectiva: O Interior do Quarto'}
             </strong>
             <p>
-              Você agora vivencia a cena pelos olhos de Lia. A mesma porta que parecia uma barreira do lado de fora é sentida aqui dentro como o único escudo contra a exposição e a vergonha.
+              {scene.chapterId === 'chapter_return_13'
+                ? 'Você acompanha Lia enquanto ela escolhe o que contar e como pedir ajuda.'
+                : 'Você agora vivencia a cena pelos olhos de Lia. A mesma porta que parecia uma barreira do lado de fora é sentida aqui dentro como o único escudo contra a exposição e a vergonha.'}
             </p>
           </div>
         </div>

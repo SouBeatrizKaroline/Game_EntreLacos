@@ -10,6 +10,10 @@ Inspirado em pesquisas de desenvolvimento infantil, neuropsicologia, diretrizes 
 
 ## 📸 Imagens do Jogo
 
+Em **A Porta Fechada**, você alterna entre Alex e Lia. Depois do desfecho, escolha como Alex responde na cozinha para abrir o capítulo **Na volta da escola**. O caminho da manhã, o bilhete e a conversa da véspera mudam o reencontro. Lia decide como pedir ajuda, e Alex pode voltar atrás depois de se precipitar.
+
+O segundo capítulo tem 12 cenas, quatro aberturas e três desfechos. Uma partida salva no primeiro capítulo pode continuar normalmente. Use **Continuar** para retomar a história ou rever a reflexão final.
+
 Capturas reais do capítulo jogável **A Porta Fechada**.
 
 ### Tela inicial

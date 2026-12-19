@@ -14,9 +14,10 @@ import { NarrativeDebugPanel } from '../components/debug/NarrativeDebugPanel';
 
 import { stateManager } from '../engine/stateManager';
 import { applyRelationalDeltas } from '../engine/relationshipManager';
+import { beginReturn } from '../content/chapters/return_13';
 import { playMorning } from '../content/chapters/morning_13';
 import { createMemory } from '../engine/memoryStore';
-import { CHAPTER_DOOR_13_SCENES } from '../content/chapters/door_13';
+import { SCENES } from '../content/chapters/scenes';
 import { GameState, SceneChoice } from '../types';
 
 export const App: React.FC = () => {
@@ -97,10 +98,19 @@ export const App: React.FC = () => {
   }, [state.accessibility]);
 
   // Cena atual resolvida
-  const currentScene = CHAPTER_DOOR_13_SCENES[state.currentSceneId] || CHAPTER_DOOR_13_SCENES['door_01_corridor_arrival'];
+  const currentScene = SCENES[state.currentSceneId] || SCENES['door_01_corridor_arrival'];
+
+  // Voltar ao início de cada cena, inclusive em telas pequenas com texto ampliado.
+  React.useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!document.querySelector('[aria-modal="true"]')) {
+      document.querySelector<HTMLElement>('main[tabindex="-1"]')?.focus({ preventScroll: true });
+    }
+  }, [state.currentSceneId, screen]);
 
   // Manipulador de escolhas do jogador
   const handleMakeChoice = (choice: SceneChoice) => {
+    if (stateManager.getState().currentSceneId !== currentScene.id || stateManager.getState().chapterFinished) return;
     const effects = choice.effects;
 
     stateManager.updateState((prev) => {
@@ -141,7 +151,7 @@ export const App: React.FC = () => {
         };
       }
 
-      const nextNode = CHAPTER_DOOR_13_SCENES[choice.nextSceneId];
+      const nextNode = SCENES[choice.nextSceneId];
 
       return {
         ...prev,
@@ -221,6 +231,12 @@ export const App: React.FC = () => {
 
         {screen === 'reflection' && (
           <ReflectionScreen
+            onBeginReturn={() => {
+              const next = beginReturn(stateManager.getState());
+              if (next.chapterFinished) return;
+              stateManager.updateState(() => next);
+              setScreen('game');
+            }}
             onMorningChoice={id => stateManager.updateState(prev => playMorning(prev, id))}
             state={state}
             onRestartChapter={handleRestartChapter}
@@ -275,7 +291,9 @@ export const App: React.FC = () => {
             stateManager.updateState((prev) => ({
               ...prev,
               currentSceneId: sceneId,
-              perspective: CHAPTER_DOOR_13_SCENES[sceneId]?.perspective || prev.perspective,
+              chapterFinished: false,
+              currentEnding: SCENES[sceneId]?.endingType ?? null,
+              perspective: SCENES[sceneId]?.perspective || prev.perspective,
             }));
           }}
           onClose={() => setIsDebugOpen(false)}

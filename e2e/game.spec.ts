@@ -58,3 +58,42 @@ test('save corrompido não impede iniciar', async ({ page }) => {
   await page.getByRole('button', { name: 'Nova história', exact: true }).click();
   await expect(page.getByRole('group', { name: 'Opções de resposta' })).toBeVisible();
 });
+
+for (const [index, outcome] of ['Uma mensagem a quatro mãos', 'Um sinal na manga', 'Depois do jantar'].entries()) {
+  test('continuidade entre os capítulos • ' + outcome, async ({ page }) => {
+    await page.setViewportSize(index === 1 ? { width: 844, height: 390 } : { width: 390, height: 844 });
+    await page.goto('/');
+    const choose = (n: number) => page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button').nth(n).click();
+    const resume = async () => {
+      await page.reload();
+      await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+    };
+    await page.getByRole('button', { name: 'Nova história', exact: true }).click();
+    for (let step = 0; step < 7; step++) await choose(0);
+    await page.getByRole('button', { name: 'Entendido, voltar ao jogo' }).click();
+    await choose(index);
+    await choose(0);
+    await page.getByRole('button', { name: index === 0 ? /Se preferir escrever/ : /Posso ir com você/ }).click();
+    await page.getByRole('button', { name: /Jogar capítulo 2/ }).click();
+    await expect(page.getByText('Na volta da escola • Lia', { exact: true })).toBeVisible();
+    await choose(0);
+    await resume();
+    await expect(page.getByText(/Cozinha • Ao lado de Lia/)).toBeVisible();
+    await choose(index === 0 ? 0 : 1);
+    if (index === 1) {
+      await choose(0); // reparação
+      await page.getByRole('button', { name: /ensaiar no caminho/ }).click();
+    }
+    await choose(index === 0 ? 0 : 1);
+    await choose(0);
+    await expect(page.getByRole('heading', { name: 'Reflexão do Capítulo' })).toBeVisible();
+    await resume();
+    await expect(page.getByText(outcome, { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Jogar capítulo 2/ })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const save = await page.evaluate(() => JSON.parse(localStorage.getItem('entre_lacos_save_v1')!));
+    expect(save.flags.doorEnding).toBeTruthy();
+    expect(save.memories.filter((m: {id: string}) => m.id.startsWith('mem_morning_'))).toHaveLength(1);
+    expect(save.currentEnding).toBe(['written_together', 'side_by_side', 'evening_promise'][index]);
+  });
+}

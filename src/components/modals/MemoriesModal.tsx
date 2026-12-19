@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, BookOpen, Bookmark } from 'lucide-react';
+import { domainLabel } from '../../engine/memoryStore';
 import { Memory } from '../../types';
 
 interface MemoriesModalProps {
@@ -54,7 +55,7 @@ export const MemoriesModal: React.FC<MemoriesModalProps> = ({ memories, onClose 
                 key={mem.id}
                 className="p-4 rounded-xl border border-warm-200 bg-warm-50/60 space-y-1"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="text-navy font-semibold text-sm sm:text-base">
                     {mem.title}
                   </strong>
@@ -67,14 +68,14 @@ export const MemoriesModal: React.FC<MemoriesModalProps> = ({ memories, onClose 
                         : 'bg-warm-200 text-warm-800'
                     }`}
                   >
-                    Domínio: {mem.domain}
+                    Domínio: {domainLabel(mem.domain)}
                   </span>
                 </div>
                 <p className="text-xs sm:text-sm text-warm-800 leading-relaxed">
                   {mem.description}
                 </p>
                 <div className="text-xs text-warm-500 pt-1">
-                  Fase: {mem.agePhase} anos • Perspectiva: {mem.perspective}
+                  Fase: {mem.agePhase} anos • Perspectiva: {mem.perspective === 'child' ? 'Lia' : mem.perspective === 'caregiver' ? 'Alex' : 'Alex aos 13 anos'}
                 </div>
               </div>
             ))}

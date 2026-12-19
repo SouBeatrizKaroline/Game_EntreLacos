@@ -1,5 +1,7 @@
 export type Perspective = 'caregiver' | 'child' | 'echo_past';
-export type Ending = 'safe_connection' | 'repaired_boundary' | 'distant_guarded';
+export const ENDINGS = ['safe_connection', 'repaired_boundary', 'distant_guarded',
+  'written_together', 'side_by_side', 'evening_promise'] as const;
+export type Ending = typeof ENDINGS[number];
 export interface AccessibilitySettings {
   fontSize: 'sm' | 'normal' | 'large' | 'extra-large';
   textSpeed: 'slow' | 'normal' | 'instant';

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { AccessibilitySettings, GameState } from '../types';
-import { CHAPTER_DOOR_13_SCENES } from '../content/chapters/door_13';
+import { ENDINGS, type AccessibilitySettings, type GameState } from '../types';
+import { SCENES } from '../content/chapters/scenes';
 
 export const SAVE_KEY = 'entre_lacos_save_v1';
 const perspective = z.enum(['caregiver', 'child', 'echo_past']);
@@ -10,7 +10,7 @@ const accessibilitySchema = z.object({
   textSpeed: z.enum(['slow', 'normal', 'instant']),
   highContrast: z.boolean(), reducedMotion: z.boolean(), dyslexicFont: z.boolean(), soundIndicators: z.boolean(),
 });
-const sceneId = z.string().refine(id => Object.hasOwn(CHAPTER_DOOR_13_SCENES, id));
+const sceneId = z.string().refine(id => Object.hasOwn(SCENES, id));
 const saveSchema = z.object({
   version: z.literal(1), currentSceneId: sceneId, perspective,
   relationalState: z.object({
@@ -25,10 +25,10 @@ const saveSchema = z.object({
   })),
   flags: z.record(z.union([z.boolean(), z.string(), z.number().finite()])),
   chapterFinished: z.boolean(),
-  currentEnding: z.enum(['safe_connection', 'repaired_boundary', 'distant_guarded']).nullable(),
+  currentEnding: z.enum(ENDINGS).nullable(),
   seenSceneIds: z.array(sceneId),
   history: z.array(z.object({ sceneId, speakerName: z.string(), text: z.string(), chosenOptionText: z.string() })),
-}).refine(state => !state.chapterFinished || Boolean(CHAPTER_DOOR_13_SCENES[state.currentSceneId].endingType));
+}).refine(state => !state.chapterFinished || Boolean(SCENES[state.currentSceneId]?.endingType));
 
 export function createInitialState(): GameState {
   return {
@@ -48,7 +48,7 @@ export function createStateManager(getStorage: StorageProvider = () => window.lo
     const parsed = raw ? saveSchema.safeParse(JSON.parse(raw)) : null;
     if (parsed?.success) {
       state = parsed.data;
-      const scene = CHAPTER_DOOR_13_SCENES[state.currentSceneId];
+      const scene = SCENES[state.currentSceneId];
       state.perspective = scene.perspective;
       state.currentEnding = scene.endingType ?? null;
     }
