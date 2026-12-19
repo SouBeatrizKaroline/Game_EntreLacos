@@ -1,0 +1,42 @@
+name: Consolidar branches já incorporadas
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/consolidar-branches.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  consolidar:
+    if: github.repository == 'SouBeatrizKaroline/Game_EntreLacos' && github.event.before == 'c5f62d763e8a925e4afe5d21db041a9e93111ae3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Verificar o histórico e remover apenas as referências conferidas
+        shell: bash
+        run: |
+          set -euo pipefail
+          leases=()
+          refs=()
+          while read -r branch expected; do
+            test "$branch" != main
+            test "$(git rev-parse "refs/remotes/origin/$branch")" = "$expected"
+            git merge-base --is-ancestor "$expected" HEAD
+            leases+=("--force-with-lease=refs/heads/$branch:$expected")
+            refs+=(":refs/heads/$branch")
+          done <<'BRANCHES'
+          develop 3582e7984422fffddd3df2b0f7b2448378286e7e
+          feature/architecture-and-documentation f5e8a637b590088c5edaa5b1c51772be371a3293
+          feature/full-vertical-slice 3582e7984422fffddd3df2b0f7b2448378286e7e
+          feature/narrative-engine-and-types 48d2d8ce10d011ead53a90e7be63b677094b1a55
+          feature/ui-accessibility-components c39f3bc2960c9614c562e65b0f92778d67ddbb37
+          feature/vertical-slice-door c85ea14e7291c1b5cbb5367b68a402ed0bea2645
+          revert-5-feature/narrative-engine-and-types b30598ca93e55d0aa8fd3d28514e228a54349cee
+          BRANCHES
+          git push --atomic "${leases[@]}" origin "${refs[@]}"
