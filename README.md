@@ -8,6 +8,12 @@ Inspirado em pesquisas de desenvolvimento infantil, neuropsicologia, diretrizes 
 
 ---
 
+## Jogar juntos
+
+Em **O varal de pássaros**, duas pessoas interpretam Alex e Lia no mesmo aparelho. Abram uma carta por vez, escolham uma fala para compartilhar ou passem. A carta se fecha ao trocar de aba. Em cada uma das três cenas, conversem e escolham juntos o que muda no pássaro. Há oito combinações de escolhas e vocês podem trocar de papéis no fim.
+
+As cartas e escolhas da dupla duram só até sair ou recarregar a página. A história solo continua no mesmo ponto.
+
 ## 📸 Imagens do Jogo
 
 Em **A Porta Fechada**, você alterna entre Alex e Lia. Depois do desfecho, escolha como Alex responde na cozinha para abrir o capítulo **Na volta da escola**. O caminho da manhã, o bilhete e a conversa da véspera mudam o reencontro. Lia decide como pedir ajuda, e Alex pode voltar atrás depois de se precipitar.

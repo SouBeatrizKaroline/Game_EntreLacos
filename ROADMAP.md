@@ -48,8 +48,8 @@ Planejamento de produção e evolução do projeto a partir do primeiro Vertical
 
 ---
 
-## 📍 M5 — Modo Família (Cooperativo Assimétrico)
-- Experiência síncrona/cooperativa entre cuidador e jovem no mesmo dispositivo ou tela dividida.
+## ✅ M5 — Modo Família (Cooperativo Assimétrico)
+- **O varal de pássaros** permite que duas pessoas alternem no mesmo dispositivo. As três decisões da dupla se refletem na ilustração e no final.
 - Cartas privadas de sentimentos antes da tomada de decisão conjunta.
 - Dinâmica "O que cada um viu?" para diálogo mediado no mundo real.
 

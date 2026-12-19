@@ -97,3 +97,54 @@ for (const [index, outcome] of ['Uma mensagem a quatro mãos', 'Um sinal na mang
     expect(save.currentEnding).toBe(['written_together', 'side_by_side', 'evening_promise'][index]);
   });
 }
+
+test('dupla no mesmo aparelho, cartas cobertas e progresso solo preservado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Nova história', exact: true }).click();
+  await page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button').first().click();
+  await page.reload();
+  const read = () => page.evaluate(() => localStorage.getItem('entre_lacos_save_v1'));
+  const save = await read();
+  expect(save).toBeTruthy();
+  const trigger = page.getByRole('button', { name: /Jogar juntos/ });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Modo Família' });
+  const click = (name: string | RegExp) => dialog.getByRole('button', { name, exact: typeof name === 'string' }).click();
+  const fits = async () => expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await click('Começar em dupla');
+  await click('Ver carta de Alex');
+  await expect(dialog.getByText(/primeira vez que Lia/)).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(dialog.getByText(/primeira vez que Lia/)).toHaveCount(0);
+  await click('Ver carta de Alex');
+  await click(/Vamos copiar/);
+  await expect(dialog.getByText(/Vamos copiar/)).toHaveCount(0);
+  await click('Ver carta de Lia');
+  await click('Passar sem mostrar uma fala');
+  await expect(dialog.getByText(/Vamos copiar/)).toBeVisible();
+  await expect(dialog.getByText(/Quero usar esse azul|rascunho|primeira vez que Lia/)).toHaveCount(0);
+  await fits();
+  await click(/Deixar o caminho/);
+  await click('Próxima cena');
+  await page.setViewportSize({ width: 844, height: 390 });
+  for (const choice of [/Transformar o rasgo/, /Prender ao fio/]) {
+    for (const seat of ['Alex', 'Lia']) {
+      await click('Ver carta de ' + seat);
+      await fits();
+      await click('Passar sem mostrar uma fala');
+    }
+    await click(choice);
+    await click(/Próxima cena|Ver o varal/);
+  }
+  await expect(dialog.getByText(/mapa ainda atravessa.*pena dourada.*gato do bilhete/)).toBeVisible();
+  await click(/Trocar de papéis/);
+  await click('Ver carta de Alex');
+  await click('Sair');
+  await click('Continuar jogando');
+  await expect(dialog.getByText(/primeira vez que Lia/)).toHaveCount(0);
+  await click('Sair');
+  await click('Encerrar e voltar ao início');
+  await expect(trigger).toBeFocused();
+  expect(await read()).toEqual(save);
+});

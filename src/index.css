@@ -98,3 +98,21 @@ body:not(.high-contrast) .story-view {
   background-image: radial-gradient(ellipse at 5% 100%, #b9caba38, transparent 52%),
                     radial-gradient(ellipse at 95% 0%, #ebcabb40, transparent 48%);
 }
+
+.family-bird {
+  width: min(100%, 23rem);
+  height: clamp(5rem, 21dvh, 10rem);
+}
+@keyframes paper-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(4deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced-motion) .paper-flight {
+    transform-origin: 155px 30px;
+    animation: paper-sway 5s ease-in-out infinite;
+  }
+}
+@media (max-height: 480px) {
+  .family-bird { height: 3.5rem; }
+}

@@ -1,88 +1,137 @@
-import React from 'react';
-import { X, Users, Sparkles, Shield, HeartHandshake } from 'lucide-react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { enterOnPlay, Fullscreen } from '../ui/Fullscreen';
+import { familyStep, initialFamily, recall, rounds, type FamilyGame } from '../../content/chapters/family';
 
-interface FamilyModeModalProps {
-  onClose: () => void;
+const action = 'min-h-12 px-5 py-3 rounded-xl border border-navy bg-navy text-white font-semibold hover:bg-navy-dark';
+const option = 'min-h-12 p-4 text-left bg-white border border-warm-300 rounded-xl hover:border-sage hover:bg-sage/10';
+const quiet = 'px-3 min-h-12 underline underline-offset-4';
+
+function PaperBird({ plans }: Pick<FamilyGame, 'plans'>) {
+  return (
+    <svg viewBox="0 0 320 132" aria-hidden="true" className="family-bird mx-auto">
+      <path d="M0 10 Q160 54 320 10" fill="none" stroke="#99795e" strokeWidth="2"/>
+      <path d="M40 20 l-4 23 20 -8 14 14 -4 -24Z" fill="#d9906f"/>
+      <path d="M248 25 l4 32 14 -18 19 9 -5 -28Z" fill="#91a590"/>
+      <g className="paper-flight">
+        <path d="M155 30 L152 70" stroke="#957657" strokeWidth="1.5"/>
+        <path d="M165 79 L110 12 177 50 199 86Z" fill="#81b7ce"/>
+        <path d="M222 62 L205 51 186 68 132 82 71 65 126 111 196 95Z" fill="#4985a1"/>
+        <path d="M71 65 L109 89 88 93 129 99Z" fill="#77a8b7"/>
+        <path d="M154 94 L93 31 193 69Z" fill="#b2dbe5"/>
+        <path d="M154 94 L116 62 126 111Z" fill="#699db6"/>
+        <path d="M207 53 L222 62 236 62 221 70Z" fill="#df9260"/>
+        <circle cx="207" cy="63" r="2.7" fill="#293241"/>
+        {plans[0] === 1 && <g stroke="#37596a" fill="none" strokeWidth="2">
+          <path d="M204 73 H176 L164 64 153 72 128 54" strokeDasharray="4 3"/>
+          <path d="M119 50 v-7 l6 -3 6 7 v7Z" fill="#fff5db"/>
+        </g>}
+        {plans.length >= 2 && (plans[1] === 1
+          ? <path d="M97 34 L147 81 133 58Z" fill="#e7a22e" stroke="#fff0cb"/>
+          : <path d="M110 42 l6 6 -8 9 -6 -7Z" fill="#fff4db" opacity=".9"/>)}
+        {plans.length === 3 && (plans[2] === 1
+          ? <g transform="translate(237 80) rotate(8)">
+              <path d="M0 0 H49 V37 H0Z" fill="#fcf1d0" stroke="#bc9d76"/>
+              <path d="M13 8 L21 14 28 14 36 8 V23 Q25 35 13 23Z" fill="#e5a33e"/>
+              <path d="M19 19 h2 M28 19 h2 M7 23 l9 -1 M33 22 l9 1" stroke="#293241" strokeWidth="2"/>
+            </g>
+          : <path d="M243 52 l13 -8 M246 62 h15 M243 72 l13 8" stroke="#c77452" strokeWidth="3" strokeLinecap="round"/>)}
+      </g>
+    </svg>
+  );
 }
 
-export const FamilyModeModal: React.FC<FamilyModeModalProps> = ({ onClose }) => {
+export function FamilyModeModal({ onClose }: { onClose: () => void }) {
+  const [game, send] = useReducer(familyStep, initialFamily);
+  const [leaving, setLeaving] = useState(false);
+  const { phase, seat, round, plans } = game;
+  const scene = rounds[round];
+  const panel = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const last = round === rounds.length - 1;
+  const choices = [0, 1] as const;
+  const title = leaving ? 'Encerrar a partida?' : {
+    intro: 'O varal de pássaros', handoff: scene.title, card: 'Carta de ' + seat,
+    together: 'O que cada um viu?', result: scene.title, finish: 'No fio, ao lado das outras aves',
+  }[phase];
+
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const cover = () => send({ type: 'cover' });
+    const hide = () => { if (document.hidden) cover(); };
+    window.addEventListener('blur', cover);
+    window.addEventListener('pagehide', cover);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('blur', cover);
+      window.removeEventListener('pagehide', cover);
+      document.removeEventListener('visibilitychange', hide);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (phase !== 'intro') heading.current?.focus({ preventScroll: true });
+    panel.current?.scrollTo(0, 0);
+  }, [phase, seat, leaving]);
+
+  function exit() {
+    if (phase === 'intro' || phase === 'finish') return onClose();
+    send({ type: 'cover' });
+    setLeaving(true);
+  }
+
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-family-title"
-    >
-      <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-warm-200 p-6 sm:p-8 space-y-6 animate-fadeIn">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-sage/20 text-sage-dark">
-              <Users className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 id="modal-family-title" className="font-serif text-2xl font-bold text-navy">
-                Modo Família (Jogar Juntos)
-              </h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-sage/20 text-emerald-900 font-semibold uppercase">
-                Arquitetura Preparada (Milestone M5)
-              </span>
-            </div>
+    <div className="story-view fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-warm-50 text-navy"
+      role="dialog" aria-modal="true" aria-label="Modo Família" ref={panel}>
+      <div className="flex flex-wrap gap-x-2 items-center justify-between px-3 sm:px-8 py-1 text-sm">
+        {leaving ? <button className={quiet} onClick={() => setLeaving(false)}>Continuar jogando</button>
+          : <button className={quiet} onClick={exit}>Sair</button>}
+        <span className="font-semibold">{phase === 'intro' ? 'Modo Família' : 'Cena ' + (round + 1) + ' de ' + rounds.length}</span>
+        <Fullscreen className={quiet}/>
+      </div>
+      <div className="m-auto w-full max-w-3xl px-5 pt-1 pb-7 sm:px-10 space-y-4 text-center">
+        {!leaving && phase !== 'card' && <PaperBird plans={plans}/>}
+        <h2 tabIndex={-1} ref={heading} className="outline-none font-serif font-bold text-3xl sm:text-4xl">{title}</h2>
+        {leaving ? <>
+          <p>As escolhas desta dupla serão esquecidas. A história solo continua salva como estava.</p>
+          <button className={action} onClick={onClose}>Encerrar e voltar ao início</button>
+        </> : phase === 'intro' ? <>
+          <p className="text-lg">Uma folha azul, um mapa no verso e um pássaro para levar à escola. Quem vai fazer as dobras?</p>
+          <p>Uma pessoa joga como Alex e a outra como Lia. Passem o aparelho para ler as cartas em segredo. Depois, escolham juntos como a história continua.</p>
+          <p className="text-sm">Três cenas no mesmo aparelho. As escolhas duram só esta partida.</p>
+          <button className={action} onClick={() => { enterOnPlay(); send({ type: 'begin' }); }}>Começar em dupla</button>
+        </> : phase === 'handoff' ? <>
+          {plans.length > 0 && <p className="font-serif italic">{recall(plans)}</p>}
+          <p className="text-lg">{scene.setting}</p>
+          <p>Passem a tela para quem interpreta <strong>{seat}</strong>. A outra pessoa pode desviar o olhar.</p>
+          <button className={action} onClick={() => send({ type: 'reveal' })}>Ver carta de {seat}</button>
+        </> : phase === 'card' ? <>
+          <blockquote className="text-xl font-serif text-left border-l-4 border-sage pl-4">{scene[seat].thought}</blockquote>
+          <p>Escolha uma fala para mostrar à dupla ou passe a vez. O pensamento acima fica na carta.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {choices.map(pick => <button key={pick} className={option} onClick={() => send({ type: 'line', seat, pick })}>{scene[seat].lines[pick]}</button>)}
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-warm-100 text-warm-600 hover:text-navy transition-colors"
-            aria-label="Fechar modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <p className="text-sm text-warm-800 leading-relaxed">
-          O modo <strong>Jogar Juntos</strong> foi desenhado para ser jogado em parceria (cuidador e jovem no mesmo dispositivo ou em telas complementares), estimulando o diálogo real sem forçar intimidade.
-        </p>
-
-        {/* Pilares do Modo Família */}
-        <div className="space-y-3">
-          <div className="p-4 rounded-xl bg-warm-50 border border-warm-200 space-y-1">
-            <div className="flex items-center gap-2 font-semibold text-navy text-sm">
-              <Sparkles className="w-4 h-4 text-terracotta" />
-              <span>1. Informações Assimétricas</span>
-            </div>
-            <p className="text-xs text-warm-700 leading-relaxed">
-              O cuidador vê as responsabilidades e preocupações de segurança; o jovem recebe cartas privadas com os sentimentos e o contexto dos colegas que ainda não foram revelados.
-            </p>
+          <button className={quiet} onClick={() => send({ type: 'line', seat, pick: null })}>Passar sem mostrar uma fala</button>
+        </> : phase === 'together' ? <>
+          {(['Alex', 'Lia'] as const).map(name => {
+            const pick = game[name];
+            return pick === null ? null : <p key={name}><strong>{name}</strong> {scene[name].lines[pick]}</p>;
+          })}
+          <p className="text-lg">{scene.prompt}</p>
+          <p className="font-semibold">Escolham juntos</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {choices.map(pick => <button key={pick} className={option} onClick={() => send({ type: 'plan', pick })}>{scene.plans[pick]}</button>)}
           </div>
-
-          <div className="p-4 rounded-xl bg-warm-50 border border-warm-200 space-y-1">
-            <div className="flex items-center gap-2 font-semibold text-navy text-sm">
-              <HeartHandshake className="w-4 h-4 text-sage-dark" />
-              <span>2. Momento "O que cada um viu?"</span>
-            </div>
-            <p className="text-xs text-warm-700 leading-relaxed">
-              Antes da escolha conjunta, o jogo convida os dois a compartilharem o que perceberam na cena: "O que Lia parece estar precisando agora?".
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-warm-50 border border-warm-200 space-y-1">
-            <div className="flex items-center gap-2 font-semibold text-navy text-sm">
-              <Shield className="w-4 h-4 text-terracotta" />
-              <span>3. Privacidade e Proteção do Jovem</span>
-            </div>
-            <p className="text-xs text-warm-700 leading-relaxed">
-              O jogo nunca funciona como ferramenta de vigilância secreta. Nenhuma resposta privada do adolescente é exposta ao adulto sem consentimento explícito.
-            </p>
-          </div>
-        </div>
-
-        <div className="text-right">
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-medium text-sm transition-colors"
-          >
-            Entendido
-          </button>
-        </div>
+        </> : phase === 'result' ? <>
+          <p className="text-lg">{scene.results[plans[round]]}</p>
+          <button className={action} onClick={() => send({ type: 'next' })}>{last ? 'Ver o varal' : 'Próxima cena'}</button>
+        </> : <>
+          <p className="text-lg">{recall(plans)} {plans[2] ? 'O gato do bilhete acompanha a ave a cada rajada.' : 'Até no corredor se ouvem as teorias sobre o quarto bigode.'}</p>
+          <p>Na volta, Lia puxa Alex pela mão. “Vamos pelo caminho mais comprido? Vai que ele ainda está lá.”</p>
+          <button className={action} onClick={() => send({ type: 'again' })}>Trocar de papéis e jogar de novo</button>
+        </>}
       </div>
     </div>
   );
-};
+}
