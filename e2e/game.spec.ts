@@ -127,6 +127,11 @@ test('dupla no mesmo aparelho, cartas cobertas e progresso solo preservado', asy
   await fits();
   await click(/Deixar o caminho/);
   await click('Próxima cena');
+  // Chromium cannot change the host window bounds while it owns native fullscreen.
+  await page.evaluate(async () => {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
   await page.setViewportSize({ width: 844, height: 390 });
   for (const choice of [/Transformar o rasgo/, /Prender ao fio/]) {
     for (const seat of ['Alex', 'Lia']) {
