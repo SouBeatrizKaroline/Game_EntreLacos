@@ -112,6 +112,11 @@ test('dupla no mesmo aparelho, cartas cobertas e progresso solo preservado', asy
   const dialog = page.getByRole('dialog', { name: 'Modo Família' });
   const click = (name: string | RegExp) => dialog.getByRole('button', { name, exact: typeof name === 'string' }).click();
   const fits = async () => expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  const bird = dialog.getByRole('button', { name: 'Brincar com o pássaro de papel' });
+  await bird.click();
+  await expect(bird).toHaveAttribute('aria-pressed', 'true');
+  await bird.press('Enter');
+  await expect(bird).toHaveAttribute('aria-pressed', 'false');
   await click('Começar em dupla');
   await click('Ver carta de Alex');
   await expect(dialog.getByText(/primeira vez que Lia/)).toBeVisible();

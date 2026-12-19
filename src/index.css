@@ -116,3 +116,25 @@ body:not(.high-contrast) .story-view {
 @media (max-height: 480px) {
   .family-bird { height: 3.5rem; }
 }
+
+
+.paper-play { width: min(100%, 23rem); border-radius: 1rem; touch-action: manipulation; }
+.paper-play:focus-visible { outline: 3px solid currentColor; }
+.paper-wing { transform-origin: 154px 94px; }
+.paper-back { transform-origin: 182px 80px; }
+.paper-play[aria-pressed=true] .paper-wing { transform: rotate(-12deg); }
+.paper-play[aria-pressed=true] .paper-back { transform: rotate(-7deg); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduced-motion) .paper-play[aria-pressed=true] .paper-wing {
+    animation: paper-flap .58s ease-in-out 3;
+  }
+  body:not(.reduced-motion) .paper-play[aria-pressed=true] .paper-back {
+    animation: paper-flap .58s .08s ease-in-out 3;
+  }
+  body:not(.reduced-motion) .paper-wing,
+  body:not(.reduced-motion) .paper-back { transition: transform .3s ease; }
+}
+@keyframes paper-flap {
+  0%, 100% { transform: rotate(-12deg); }
+  52% { transform: rotate(4deg); }
+}

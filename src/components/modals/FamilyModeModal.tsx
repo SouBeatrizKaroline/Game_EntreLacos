@@ -7,20 +7,24 @@ const option = 'min-h-12 p-4 text-left bg-white border border-warm-300 rounded-x
 const quiet = 'px-3 min-h-12 underline underline-offset-4';
 
 function PaperBird({ plans }: Pick<FamilyGame, 'plans'>) {
+  const [flying, setFlying] = useState(false);
   return (
+    <button type="button" className="paper-play mx-auto block" aria-label="Brincar com o pássaro de papel"
+      aria-pressed={flying} onClick={() => setFlying(value => !value)}>
     <svg viewBox="0 0 320 132" aria-hidden="true" className="family-bird mx-auto">
       <path d="M0 10 Q160 54 320 10" fill="none" stroke="#99795e" strokeWidth="2"/>
       <path d="M40 20 l-4 23 20 -8 14 14 -4 -24Z" fill="#d9906f"/>
       <path d="M248 25 l4 32 14 -18 19 9 -5 -28Z" fill="#91a590"/>
       <g className="paper-flight">
         <path d="M155 30 L152 70" stroke="#957657" strokeWidth="1.5"/>
-        <path d="M165 79 L110 12 177 50 199 86Z" fill="#81b7ce"/>
+        <path className="paper-back" d="M165 79 L110 12 177 50 199 86Z" fill="#81b7ce"/>
         <path d="M222 62 L205 51 186 68 132 82 71 65 126 111 196 95Z" fill="#4985a1"/>
         <path d="M71 65 L109 89 88 93 129 99Z" fill="#77a8b7"/>
-        <path d="M154 94 L93 31 193 69Z" fill="#b2dbe5"/>
-        <path d="M154 94 L116 62 126 111Z" fill="#699db6"/>
         <path d="M207 53 L222 62 236 62 221 70Z" fill="#df9260"/>
         <circle cx="207" cy="63" r="2.7" fill="#293241"/>
+        <g className="paper-wing">
+        <path d="M154 94 L93 31 193 69Z" fill="#b2dbe5"/>
+        <path d="M154 94 L116 62 126 111Z" fill="#699db6"/>
         {plans[0] === 1 && <g stroke="#37596a" fill="none" strokeWidth="2">
           <path d="M204 73 H176 L164 64 153 72 128 54" strokeDasharray="4 3"/>
           <path d="M119 50 v-7 l6 -3 6 7 v7Z" fill="#fff5db"/>
@@ -28,6 +32,11 @@ function PaperBird({ plans }: Pick<FamilyGame, 'plans'>) {
         {plans.length >= 2 && (plans[1] === 1
           ? <path d="M97 34 L147 81 133 58Z" fill="#e7a22e" stroke="#fff0cb"/>
           : <path d="M110 42 l6 6 -8 9 -6 -7Z" fill="#fff4db" opacity=".9"/>)}
+        </g>
+        {flying && <g stroke="#b87547" fill="none" strokeLinecap="round" strokeWidth="2">
+          <path d="M61 65 Q50 75 30 66 M73 82 Q60 93 42 85 M90 99 Q76 108 63 103"/>
+          <path d="M235 38 q-19 -21 0 -13 q18 -14 0 13" fill="#d9906f"/>
+        </g>}
         {plans.length === 3 && (plans[2] === 1
           ? <g transform="translate(237 80) rotate(8)">
               <path d="M0 0 H49 V37 H0Z" fill="#fcf1d0" stroke="#bc9d76"/>
@@ -37,6 +46,7 @@ function PaperBird({ plans }: Pick<FamilyGame, 'plans'>) {
           : <path d="M243 52 l13 -8 M246 62 h15 M243 72 l13 8" stroke="#c77452" strokeWidth="3" strokeLinecap="round"/>)}
       </g>
     </svg>
+    </button>
   );
 }
 
@@ -91,7 +101,7 @@ export function FamilyModeModal({ onClose }: { onClose: () => void }) {
         <Fullscreen className={quiet}/>
       </div>
       <div className="m-auto w-full max-w-3xl px-5 pt-1 pb-7 sm:px-10 space-y-4 text-center">
-        {!leaving && phase !== 'card' && <PaperBird plans={plans}/>}
+        {!leaving && phase !== 'card' && <PaperBird key={plans.length} plans={plans}/>}
         <h2 tabIndex={-1} ref={heading} className="outline-none font-serif font-bold text-3xl sm:text-4xl">{title}</h2>
         {leaving ? <>
           <p>As escolhas desta dupla serão esquecidas. A história solo continua salva como estava.</p>
