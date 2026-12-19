@@ -78,7 +78,7 @@ for (const [index, outcome] of ['Uma mensagem a quatro mãos', 'Um sinal na mang
     await expect(page.getByText('Na volta da escola • Lia', { exact: true })).toBeVisible();
     await choose(0);
     await resume();
-    await expect(page.getByText(/Cozinha • Ao lado de Lia/)).toBeVisible();
+    await expect(page.getByRole('main').getByText(/Cozinha • Ao lado de Lia/)).toBeVisible();
     await choose(index === 0 ? 0 : 1);
     if (index === 1) {
       await choose(0); // reparação
