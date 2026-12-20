@@ -22,6 +22,7 @@ import { GameState, SceneChoice } from '../types';
 
 export const App: React.FC = () => {
   const [state, setState] = useState<GameState>(() => stateManager.getState());
+  const [unsaved, setUnsaved] = useState(stateManager.hasUnsavedChanges);
   const [screen, setScreen] = useState<'home' | 'game' | 'reflection'>('home');
 
   // Modais
@@ -61,6 +62,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const unsubscribe = stateManager.subscribe((newState) => {
       setState(newState);
+      setUnsaved(stateManager.hasUnsavedChanges());
     });
     return () => unsubscribe();
   }, []);
@@ -206,6 +208,15 @@ export const App: React.FC = () => {
         onToggleDebug={() => setIsDebugOpen((prev) => !prev)}
         onGoHome={screen !== 'home' ? () => setScreen('home') : undefined}
       />
+
+      {unsaved && (
+        <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warm-100 px-3 py-1 text-center text-sm">
+          <span role="status">Alterações sem salvar. Se fechar ou recarregar, você pode perder o progresso.</span>
+          <button type="button" className="font-bold underline py-2 px-1" onClick={stateManager.retrySave}>
+            Tentar salvar
+          </button>
+        </div>
+      )}
 
       <div className="flex-grow flex flex-col">
         {screen === 'home' && (

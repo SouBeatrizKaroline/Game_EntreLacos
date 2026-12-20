@@ -28,6 +28,24 @@ describe('persistência local', () => {
     const manager = createStateManager(() => { throw new Error('Blocked'); });
     expect(() => manager.updateAccessibility({ highContrast: true })).not.toThrow();
     expect(manager.getState().accessibility.highContrast).toBe(true);
+    expect(manager.hasUnsavedChanges()).toBe(true);
+  });
+  it('salva o estado mais recente ao recuperar espaço sem repetir escolhas', () => {
+    const disk = storage();
+    let full = true;
+    const manager = createStateManager(() => full ? {
+      ...disk, setItem() { throw new Error('QuotaExceededError'); },
+    } : disk);
+    const pending: boolean[] = [];
+    manager.subscribe(() => pending.push(manager.hasUnsavedChanges()));
+    manager.updateAccessibility({ highContrast: true });
+    manager.updateState(previous => ({ ...previous, currentSceneId: 'door_02_alex_reaction' }));
+    full = false;
+    manager.retrySave();
+    manager.retrySave();
+    expect(pending).toEqual([true, true, false]);
+    expect(createStateManager(() => disk).getState().currentSceneId).toBe('door_02_alex_reaction');
+    expect(createStateManager(() => disk).getState().accessibility.highContrast).toBe(true);
   });
   it('reinicia preservando preferências; limpar dados restaura tudo', () => {
     const manager = createStateManager(() => storage());

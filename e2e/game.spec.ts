@@ -158,3 +158,29 @@ test('dupla no mesmo aparelho, cartas cobertas e progresso solo preservado', asy
   await expect(trigger).toBeFocused();
   expect(await read()).toEqual(save);
 });
+
+test('avisa sobre falha de gravação e recupera a escolha mais recente no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'entre_lacos_save_v1') throw new DOMException('Sem espaço', 'QuotaExceededError');
+      original.call(this, key, value);
+    };
+    window.addEventListener('restore-storage', () => { Storage.prototype.setItem = original; }, { once: true });
+  });
+  await page.getByRole('button', { name: 'Nova história', exact: true }).click();
+  const warning = page.getByText(/Alterações sem salvar/);
+  await expect(warning).toBeVisible();
+  await page.getByRole('button', { name: 'Exibir texto completo imediatamente' }).click();
+  await page.keyboard.press('1');
+  await expect(page.getByRole('button', { name: /Girar a maçaneta/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.evaluate(() => window.dispatchEvent(new Event('restore-storage')));
+  await page.getByRole('button', { name: 'Tentar salvar' }).click();
+  await expect(warning).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Girar a maçaneta/ })).toBeVisible();
+});

@@ -54,13 +54,24 @@ export function createStateManager(getStorage: StorageProvider = () => window.lo
     }
   } catch { /* Invalid or unavailable storage must never prevent playing. */ }
   const listeners = new Set<(state: GameState) => void>();
+  let unsaved = false;
+  const save = () => {
+    try {
+      getStorage().setItem(SAVE_KEY, JSON.stringify(state));
+      unsaved = false;
+    } catch {
+      unsaved = true;
+    }
+    listeners.forEach(listener => listener(state));
+  };
   const updateState = (update: (previous: GameState) => GameState) => {
     state = update(state);
-    try { getStorage().setItem(SAVE_KEY, JSON.stringify(state)); } catch { /* Continue in memory if storage is blocked/full. */ }
-    listeners.forEach(listener => listener(state));
+    save();
   };
   return {
     getState: () => state,
+    hasUnsavedChanges: () => unsaved,
+    retrySave() { if (unsaved) save(); },
     subscribe(listener: (state: GameState) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     updateState,
     updateAccessibility(settings: Partial<AccessibilitySettings>) {
