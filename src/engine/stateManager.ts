@@ -43,8 +43,11 @@ export function createInitialState(): GameState {
 type StorageProvider = () => Pick<Storage, 'getItem' | 'setItem'>;
 export function createStateManager(getStorage: StorageProvider = () => window.localStorage) {
   let state = createInitialState();
+  let readBlocked = false;
+  let raw: string | null = null;
+  try { raw = getStorage().getItem(SAVE_KEY); }
+  catch { readBlocked = true; }
   try {
-    const raw = getStorage().getItem(SAVE_KEY);
     const parsed = raw ? saveSchema.safeParse(JSON.parse(raw)) : null;
     if (parsed?.success) {
       state = parsed.data;
@@ -52,13 +55,17 @@ export function createStateManager(getStorage: StorageProvider = () => window.lo
       state.perspective = scene.perspective;
       state.currentEnding = scene.endingType ?? null;
     }
-  } catch { /* Invalid or unavailable storage must never prevent playing. */ }
+  } catch { /* Malformed JSON uses the initial state. */ }
   const listeners = new Set<(state: GameState) => void>();
-  let unsaved = false;
+  let unsaved = readBlocked;
   const save = () => {
     try {
-      getStorage().setItem(SAVE_KEY, JSON.stringify(state));
-      unsaved = false;
+      const disk = getStorage();
+      // An accessibility change or a restart can trigger a save before
+      // the player has seen the story on disk. Only fill an empty slot.
+      if (readBlocked && disk.getItem(SAVE_KEY) === null) readBlocked = false;
+      if (!readBlocked) disk.setItem(SAVE_KEY, JSON.stringify(state));
+      unsaved = readBlocked;
     } catch {
       unsaved = true;
     }
@@ -71,6 +78,7 @@ export function createStateManager(getStorage: StorageProvider = () => window.lo
   return {
     getState: () => state,
     hasUnsavedChanges: () => unsaved,
+    hasUnreadStory: () => readBlocked,
     retrySave() { if (unsaved) save(); },
     subscribe(listener: (state: GameState) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     updateState,

@@ -209,3 +209,34 @@ test('a nova história só substitui escolhas depois da confirmação', async ({
   await expect(page.getByRole('group', { name: 'Opções de resposta' })).toBeVisible();
   expect(JSON.parse((await read())!).history).toHaveLength(0);
 });
+
+test('falha só na primeira leitura preserva a história ao começar outra', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Nova história', exact: true }).click();
+  await page.getByRole('button', { name: 'Exibir texto completo imediatamente' }).click();
+  await page.keyboard.press('1');
+  await expect(page.getByRole('button', { name: /Girar a maçaneta/ })).toBeVisible();
+  const key = 'entre_lacos_save_v1';
+  const read = () => page.evaluate(k => localStorage.getItem(k), key);
+  const prior = await read();
+  expect(prior).toBeTruthy();
+  await page.addInitScript(k => {
+    if (sessionStorage.getItem('denied')) return;
+    sessionStorage.setItem('denied','1');
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (name) {
+      if (name === k) {
+        Storage.prototype.getItem = get;
+        throw new DOMException('Read denied', 'SecurityError');
+      }
+      return get.call(this, name);
+    };
+  }, key);
+  await page.reload();
+  await expect(page.getByText(/As novas escolhas ficam só nesta aba/)).toBeVisible();
+  await page.getByRole('button', { name: 'Nova história', exact: true }).click();
+  expect(await read()).toBe(prior);
+  await page.reload();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Girar a maçaneta/ })).toBeVisible();
+});

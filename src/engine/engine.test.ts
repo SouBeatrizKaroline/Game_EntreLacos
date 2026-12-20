@@ -24,6 +24,36 @@ describe('persistência local', () => {
   it.each(['{', 'null', '{}', JSON.stringify({ ...createInitialState(), memories: [null] }), JSON.stringify({ ...createInitialState(), currentSceneId: 'missing' })])('ignora save inválido: %s', raw => {
     expect(createStateManager(() => storage(raw)).getState()).toEqual(createInitialState());
   });
+  it('preserva a história que não pôde ler, inclusive ao tentar salvar e recomeçar', () => {
+    const previous = JSON.stringify({ ...createInitialState(), currentSceneId: 'door_02_alex_reaction' });
+    const disk = storage(previous);
+    let blocked = true;
+    const manager = createStateManager(() => {
+      if (blocked) throw new Error('Read denied');
+      return disk;
+    });
+    blocked = false;
+    manager.updateAccessibility({ highContrast: true });
+    manager.retrySave();
+    manager.resetGame();
+    expect(manager.hasUnsavedChanges()).toBe(true);
+    expect(manager.getState().accessibility.highContrast).toBe(true);
+    expect(disk.getItem(SAVE_KEY)).toBe(previous);
+    expect(createStateManager(() => disk).getState().currentSceneId).toBe('door_02_alex_reaction');
+  });
+  it('retoma a gravação quando a primeira leitura falhou e o espaço estava vazio', () => {
+    const disk = storage();
+    let blocked = true;
+    const manager = createStateManager(() => {
+      if (blocked) throw new Error('Blocked');
+      return disk;
+    });
+    expect(manager.hasUnreadStory()).toBe(true);
+    blocked = false;
+    manager.updateAccessibility({ textSpeed: 'instant' });
+    expect(manager.hasUnsavedChanges()).toBe(false);
+    expect(createStateManager(() => disk).getState().accessibility.textSpeed).toBe('instant');
+  });
   it('continua funcionando sem acesso ao armazenamento', () => {
     const manager = createStateManager(() => { throw new Error('Blocked'); });
     expect(() => manager.updateAccessibility({ highContrast: true })).not.toThrow();

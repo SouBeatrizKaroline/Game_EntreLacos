@@ -211,10 +211,16 @@ export const App: React.FC = () => {
 
       {unsaved && (
         <div className="flex flex-wrap items-center justify-center gap-x-3 bg-warm-100 px-3 py-1 text-center text-sm">
-          <span role="status">Alterações sem salvar. Se fechar ou recarregar, você pode perder o progresso.</span>
-          <button type="button" className="font-bold underline py-2 px-1" onClick={stateManager.retrySave}>
-            Tentar salvar
-          </button>
+          {stateManager.hasUnreadStory() ? (
+            <span role="status">Não foi possível ler a história anterior. As novas escolhas ficam só nesta aba. Recarregue a página para tentar abrir a história anterior.</span>
+          ) : (
+            <>
+              <span role="status">Alterações sem salvar. Se fechar ou recarregar, você pode perder o progresso.</span>
+              <button type="button" className="font-bold underline py-2 px-1" onClick={stateManager.retrySave}>
+                Tentar salvar
+              </button>
+            </>
+          )}
         </div>
       )}
 
