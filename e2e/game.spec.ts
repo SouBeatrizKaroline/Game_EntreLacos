@@ -184,3 +184,28 @@ test('avisa sobre falha de gravação e recupera a escolha mais recente no celul
   await page.getByRole('button', { name: 'Continuar', exact: true }).click();
   await expect(page.getByRole('button', { name: /Girar a maçaneta/ })).toBeVisible();
 });
+
+test('a nova história só substitui escolhas depois da confirmação', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const start = page.getByRole('button', { name: 'Nova história', exact: true });
+  await start.click();
+  await page.getByRole('group', { name: 'Opções de resposta' }).getByRole('button').first().click();
+  await page.reload();
+  const read = () => page.evaluate(() => localStorage.getItem('entre_lacos_save_v1'));
+  const before = await read();
+  expect(JSON.parse(before!).history).toHaveLength(1);
+  await start.click();
+  const keep = page.getByRole('button', { name: 'Manter minha história' });
+  await expect(keep).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(start).toBeFocused();
+  expect(await read()).toBe(before);
+  await start.click();
+  await keep.click();
+  expect(await read()).toBe(before);
+  await start.click();
+  await page.getByRole('button', { name: 'Substituir e recomeçar' }).click();
+  await expect(page.getByRole('group', { name: 'Opções de resposta' })).toBeVisible();
+  expect(JSON.parse((await read())!).history).toHaveLength(0);
+});

@@ -20,6 +20,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenSettings,
   onOpenAbout,
 }) => {
+  const replaceStory = React.useRef<HTMLDialogElement>(null);
+  const start = () => {
+    if (hasSavedGame) replaceStory.current?.showModal();
+    else onNewStory();
+  };
   return (
     <main className="min-h-[calc(100vh-65px)] flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden">
       {/* Elementos visuais sutis de fundo (Acolhimento e laços) */}
@@ -47,6 +52,29 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </p>
         </div>
 
+        <dialog
+          ref={replaceStory}
+          aria-labelledby="replace-title"
+          aria-describedby="replace-description"
+          className="m-auto w-[min(92vw,26rem)] max-h-[90dvh] overflow-auto rounded-2xl bg-warm-50 p-6 text-navy shadow-xl backdrop:bg-navy/60"
+        >
+          <h2 id="replace-title" className="font-serif text-2xl font-bold">Começar de novo?</h2>
+          <p id="replace-description" className="my-4">
+            A nova história vai substituir suas escolhas e lembranças. Suas preferências de acessibilidade serão mantidas.
+          </p>
+          <div className="flex flex-col gap-3">
+            <button className="rounded-xl bg-navy px-4 py-3 text-white font-semibold" onClick={() => replaceStory.current?.close()}>
+              Manter minha história
+            </button>
+            <button className="rounded-xl border border-terracotta px-4 py-3 font-semibold" onClick={() => {
+              replaceStory.current?.close();
+              onNewStory();
+            }}>
+              Substituir e recomeçar
+            </button>
+          </div>
+        </dialog>
+
         {/* Menu de Ações Principais */}
         <nav
           className="flex flex-col gap-3 max-w-sm mx-auto pt-4"
@@ -63,7 +91,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           )}
 
           <button
-            onClick={onNewStory}
+            onClick={start}
             className={`w-full flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl font-semibold text-base transition-all transform hover:-translate-y-0.5 focus:ring-4 ${
               hasSavedGame
                 ? 'bg-warm-100 hover:bg-warm-200 text-navy border border-warm-300 focus:ring-warm-400'
